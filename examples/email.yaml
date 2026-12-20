@@ -1,0 +1,63 @@
+id: email-example
+label: Email
+nodes:
+- id: about
+  type: comment
+  x: 0
+  y: -100
+  config:
+    name: A daily report by mail, and commands by mail
+    text: |-
+      Set EMAIL_PASSWORD (an app password for Gmail or Outlook), and the servers and the addresses in the
+      two nodes. Mails from yourself whose subject is "lights off" turn the lights off.
+  wires: []
+- id: daily
+  type: inject
+  x: 0
+  y: 0
+  config:
+    name: every day at 20:00
+    repeat: cron
+    cron: 0 20 * * *
+    payload: '"Today: 18.4 kWh produced, 11.2 kWh used."'
+  wires: [[report]]
+- id: report
+  type: email-send
+  x: 260
+  y: 0
+  config:
+    name: daily report
+    host: smtp.gmail.com
+    port: 587
+    user: me@gmail.com
+    to: me@gmail.com
+    subject: Home report
+  wires: [[]]
+- id: inbox
+  type: email-in
+  x: 0
+  y: 120
+  config:
+    name: my inbox
+    host: imap.gmail.com
+    user: me@gmail.com
+    senders: me@gmail.com
+  wires: [[command]]
+- id: command
+  type: switch
+  x: 240
+  y: 120
+  config:
+    name: lights off?
+    property: msg.topic
+    operator: ==
+    value: lights off
+    otherwise: false
+  wires: [[done]]
+- id: done
+  type: debug
+  x: 440
+  y: 120
+  config:
+    name: command
+  wires: []

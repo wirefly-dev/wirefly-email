@@ -1,0 +1,280 @@
+id: mail
+label: Mail
+nodes:
+- id: mail-report
+  type: link-out
+  x: 1380
+  y: -90
+  config:
+    name: to the summary
+    channel: email-tests-results
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"The door is open"'
+  id: mail-round-trip-in
+  type: inject
+  wires:
+  - - mail-round-trip-start
+  x: 0
+  y: 0
+- config:
+    code:
+      $file: mail/fake-mail.py
+    name: fake mail server
+  id: mail-round-trip-start
+  type: function
+  wires:
+  - - mail-round-trip-node
+  x: 150
+  y: 0
+- config:
+    host: 127.0.0.1
+    password: secret
+    port: 39251
+    security: none
+    subject: Alert
+    to: me@example.com
+    user: me@example.com
+  id: mail-round-trip-node
+  type: email-send
+  wires:
+  - - mail-round-trip-check
+  x: 380
+  y: 0
+- config:
+    nodes:
+    - mail-round-trip-node
+    scope: selected nodes
+  id: mail-round-trip-catch
+  type: catch
+  wires:
+  - - mail-round-trip-check
+  x: 600
+  y: 60
+- config:
+    host: 127.0.0.1
+    password: secret
+    poll: 5
+    port: 39252
+    security: none
+    user: me@example.com
+  id: mail-round-trip-inbox
+  type: email-in
+  wires:
+  - - mail-round-trip-check
+  x: 380
+  y: 80
+- id: mail-round-trip-check
+  type: function
+  x: 920
+  y: 0
+  config:
+    name: 'check: A mail sent comes back through IMAP'
+    code:
+      $file: mail/mail-round-trip-check.py
+  wires:
+  - - mail-round-trip-light
+    - mail-report
+- id: mail-round-trip-light
+  type: ui-light
+  x: 1150
+  y: 0
+  config:
+    name: A mail sent comes back through IMAP
+    group: Tests
+    label: Mail · A mail sent comes back through IMAP
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: x
+  id: mail-refused-in
+  type: inject
+  wires:
+  - - mail-refused-start
+  x: 0
+  y: 160
+- config:
+    code:
+      $file: mail/fake-mail.py
+    name: fake mail server
+  id: mail-refused-start
+  type: function
+  wires:
+  - - mail-refused-node
+  x: 150
+  y: 160
+- config:
+    host: 127.0.0.1
+    password: secret
+    port: 39251
+    security: none
+    to: nobody@example.com
+    user: me@example.com
+  id: mail-refused-node
+  type: email-send
+  wires:
+  - - mail-refused-check
+  x: 380
+  y: 160
+- config:
+    nodes:
+    - mail-refused-node
+    scope: selected nodes
+  id: mail-refused-catch
+  type: catch
+  wires:
+  - - mail-refused-check
+  x: 600
+  y: 220
+- id: mail-refused-check
+  type: function
+  x: 920
+  y: 160
+  config:
+    name: 'check: A refused recipient is an error'
+    code:
+      $file: mail/mail-refused-check.py
+  wires:
+  - - mail-refused-light
+    - mail-report
+- id: mail-refused-light
+  type: ui-light
+  x: 1150
+  y: 160
+  config:
+    name: A refused recipient is an error
+    group: Tests
+    label: Mail · A refused recipient is an error
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: x
+  id: mail-password-in
+  type: inject
+  wires:
+  - - mail-password-start
+  x: 0
+  y: 320
+- config:
+    code:
+      $file: mail/fake-mail.py
+    name: fake mail server
+  id: mail-password-start
+  type: function
+  wires:
+  - - mail-password-node
+  x: 150
+  y: 320
+- config:
+    host: 127.0.0.1
+    password: wrong
+    port: 39251
+    security: none
+    to: me@example.com
+    user: me@example.com
+  id: mail-password-node
+  type: email-send
+  wires:
+  - - mail-password-check
+  x: 380
+  y: 320
+- config:
+    nodes:
+    - mail-password-node
+    scope: selected nodes
+  id: mail-password-catch
+  type: catch
+  wires:
+  - - mail-password-check
+  x: 600
+  y: 380
+- id: mail-password-check
+  type: function
+  x: 920
+  y: 320
+  config:
+    name: 'check: A wrong password is an error'
+    code:
+      $file: mail/mail-password-check.py
+  wires:
+  - - mail-password-light
+    - mail-report
+- id: mail-password-light
+  type: ui-light
+  x: 1150
+  y: 320
+  config:
+    name: A wrong password is an error
+    group: Tests
+    label: Mail · A wrong password is an error
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: x
+  id: mail-no-recipient-in
+  type: inject
+  wires:
+  - - mail-no-recipient-start
+  x: 0
+  y: 480
+- config:
+    code:
+      $file: mail/fake-mail.py
+    name: fake mail server
+  id: mail-no-recipient-start
+  type: function
+  wires:
+  - - mail-no-recipient-node
+  x: 150
+  y: 480
+- config:
+    host: 127.0.0.1
+    password: secret
+    port: 39251
+    security: none
+    user: me@example.com
+  id: mail-no-recipient-node
+  type: email-send
+  wires:
+  - - mail-no-recipient-check
+  x: 380
+  y: 480
+- config:
+    nodes:
+    - mail-no-recipient-node
+    scope: selected nodes
+  id: mail-no-recipient-catch
+  type: catch
+  wires:
+  - - mail-no-recipient-check
+  x: 600
+  y: 540
+- id: mail-no-recipient-check
+  type: function
+  x: 920
+  y: 480
+  config:
+    name: 'check: No recipient is an error'
+    code:
+      $file: mail/mail-no-recipient-check.py
+  wires:
+  - - mail-no-recipient-light
+    - mail-report
+- id: mail-no-recipient-light
+  type: ui-light
+  x: 1150
+  y: 480
+  config:
+    name: No recipient is an error
+    group: Tests
+    label: Mail · No recipient is an error
+    property: ok
+  wires: []

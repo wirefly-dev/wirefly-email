@@ -1,0 +1,43 @@
+# Development only: Wirefly installs this pack from git (wirefly-pack.toml says what it is).
+[project]
+name = "wirefly-email"
+version = "0.1.0"
+description = "Email nodes for Wirefly"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17,<0.18",
+    "wirefly",
+    "pytest>=9",
+    "pytest-asyncio>=1.5",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+wirefly = { path = "../wirefly/backend", editable = true }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "network: needs PyPI (skipped with WIREFLY_OFFLINE=1)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint.per-file-ignores]
+# Function node code of the example and test flows: Wirefly gives it msg, node, context, flow, global_, env
+# and send, and a check catches whatever the node under test raised
+"examples/**/*.py" = ["F821", "BLE001"]
+
+[tool.ruff.format]
+# Wirefly writes those files itself when it saves the project: its layout, not ruff's
+exclude = ["examples/**"]

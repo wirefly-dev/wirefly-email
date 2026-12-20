@@ -1,0 +1,19 @@
+# What Wirefly reads to install this pack: see "Make a pack" in Wirefly's documentation.
+[pack]
+name = "email"
+title = "Email"
+version = "0.1.0"
+description = "Send mail through SMTP, receive it from an IMAP mailbox"
+license = "MIT"
+authors = ["X99"]
+homepage = "https://github.com/wirefly-dev/wirefly-email"
+wirefly = ">=0.17"
+
+[nodes]
+files = ["email_nodes.py"]
+
+[examples]
+flows = ["examples/email.yaml"]
+
+[tests]
+flows = "examples/tests"

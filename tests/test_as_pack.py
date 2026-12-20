@@ -1,0 +1,67 @@
+"""The repository installs as a Wirefly pack (Manage palette › Install from git), with its dependencies."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from wirefly.registry import default_registry
+from wirefly.server import create_app
+
+REPO = Path(__file__).resolve().parent.parent
+TYPES = {"email-send", "email-in"}
+
+pytestmark = [
+    pytest.mark.network,
+    pytest.mark.skipif(os.environ.get("WIREFLY_OFFLINE") == "1", reason="needs PyPI"),
+]
+
+
+@pytest.fixture
+def as_on_a_server(monkeypatch):
+    """A Wirefly server does not have this repository on its path (pytest puts it there for the tests)."""
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if Path(p or ".").resolve() != REPO])
+    for name in [m for m in sys.modules if m.split(".")[0] in ("email_nodes",)]:
+        monkeypatch.delitem(sys.modules, name)
+
+
+def test_installs_as_a_pack(tmp_path, as_on_a_server) -> None:
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    project = tmp_path / "project"
+    project.mkdir()
+    before = list(sys.path)
+    try:
+        with TestClient(create_app(project, registry=default_registry())) as client:
+            r = client.post("/api/palette/install/git/preview", json={"url": str(REPO)})
+            assert r.status_code == 200, r.text
+            p = r.json()
+            assert p["commit"] == head
+            assert p["ok"], [c for c in p["checks"] if c["state"] == "error"]
+            assert p["name"] == "email" and p["manifest"]["pack"]["title"] == "Email"
+            assert p["requirements"] == []
+            assert sorted(f["file"] for f in p["files"]) == ["email_nodes.py"]
+            states = {c["id"]: c["state"] for c in p["checks"]}
+            assert [k for k, v in states.items() if v not in ("ok", "warning")] == []
+            assert {
+                "manifest",
+                "name",
+                "wirefly",
+                "platform",
+                "links",
+                "nodes",
+                "examples",
+                "tests",
+            } <= set(states)
+            assert client.post("/api/palette/install/git", json={"token": p["token"]}).status_code == 200
+            types = {t["type"]: t for t in client.get("/api/node-types").json()}
+            assert TYPES <= set(types)
+            assert all(types[t]["category"] == "network" for t in TYPES)
+            assert all(types[t]["source"] == "pack" for t in TYPES)
+    finally:
+        sys.path[:] = before
