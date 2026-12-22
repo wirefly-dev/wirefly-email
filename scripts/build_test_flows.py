@@ -197,10 +197,10 @@ def build() -> None:
     (flows_dir / "mail").mkdir()
     (flows_dir / "mail" / "fake-mail.py").write_text(FAKE.read_text().split('"""', 2)[2].lstrip() + START)
     layouts = [
-        {"id": "summary-light", "x": 0, "y": 0, "w": 3, "h": 1},
-        {"id": "summary-text", "x": 3, "y": 0, "w": 9, "h": 1},
+        {"id": "email-summary-light", "x": 0, "y": 0, "w": 3, "h": 1},
+        {"id": "email-summary-text", "x": 3, "y": 0, "w": 9, "h": 1},
     ]
-    order = ["summary"]
+    order = ["email-summary"]
     for tab, title in TABS.items():
         (flows_dir / tab).mkdir(exist_ok=True)
         nodes = [n(f"{tab}-report", "link-out", 1380, -90, {"name": "to the summary", "channel": CHANNEL})]
@@ -241,28 +241,28 @@ def build() -> None:
         dump(flows_dir / f"{tab}.yaml", {"id": tab, "label": title, "nodes": nodes})
         order.append(tab)
 
-    (flows_dir / "summary").mkdir()
-    (flows_dir / "summary" / "summary-count.py").write_text(SUMMARY_CODE.format(total=len(CHECKS)))
+    (flows_dir / "email-summary").mkdir()
+    (flows_dir / "email-summary" / "email-summary-count.py").write_text(SUMMARY_CODE.format(total=len(CHECKS)))
     summary = [
-        n("summary-in", "link-in", 0, 0, {"name": "results", "channel": CHANNEL}, ["summary-count"]),
+        n("email-summary-in", "link-in", 0, 0, {"name": "results", "channel": CHANNEL}, ["email-summary-count"]),
         n(
-            "summary-count",
+            "email-summary-count",
             "function",
             230,
             0,
-            {"name": "count the results", "code": {"$file": "summary/summary-count.py"}},
-            ["summary-light", "summary-text"],
+            {"name": "count the results", "code": {"$file": "email-summary/email-summary-count.py"}},
+            ["email-summary-light", "email-summary-text"],
         ),
         n(
-            "summary-light",
+            "email-summary-light",
             "ui-light",
             460,
             0,
             {"name": "All tests", "group": "Tests", "label": "All tests", "property": "ok"},
         ),
-        n("summary-text", "ui-text", 460, 90, {"name": "Results", "group": "Tests", "label": "Results"}),
+        n("email-summary-text", "ui-text", 460, 90, {"name": "Results", "group": "Tests", "label": "Results"}),
     ]
-    dump(flows_dir / "summary.yaml", {"id": "summary", "label": "Summary", "nodes": summary})
+    dump(flows_dir / "email-summary.yaml", {"id": "email-summary", "label": "Summary", "nodes": summary})
     (ROOT / "dashboard.yaml").write_text(
         yaml.safe_dump({"pages": ["Tests"], "layouts": {"Tests": layouts}}, sort_keys=False)
     )

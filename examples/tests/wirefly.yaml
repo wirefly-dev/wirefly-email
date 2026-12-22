@@ -1,4 +1,4 @@
 name: email-tests
 flows:
-- summary
+- email-summary
 - mail

@@ -1,7 +1,7 @@
-id: summary
+id: email-summary
 label: Summary
 nodes:
-- id: summary-in
+- id: email-summary-in
   type: link-in
   x: 0
   y: 0
@@ -9,19 +9,19 @@ nodes:
     name: results
     channel: email-tests-results
   wires:
-  - - summary-count
-- id: summary-count
+  - - email-summary-count
+- id: email-summary-count
   type: function
   x: 230
   y: 0
   config:
     name: count the results
     code:
-      $file: summary/summary-count.py
+      $file: email-summary/email-summary-count.py
   wires:
-  - - summary-light
-    - summary-text
-- id: summary-light
+  - - email-summary-light
+    - email-summary-text
+- id: email-summary-light
   type: ui-light
   x: 460
   y: 0
@@ -31,7 +31,7 @@ nodes:
     label: All tests
     property: ok
   wires: []
-- id: summary-text
+- id: email-summary-text
   type: ui-text
   x: 460
   y: 90
